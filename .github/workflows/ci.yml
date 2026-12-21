@@ -1,0 +1,60 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: ./scripts/install-tools.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Format
+        run: stylua --check src tests
+      - name: Lint
+        run: |
+          selene generate-roblox-std
+          selene src
+      - name: Type check
+        run: luau-analyze src/shared/*.luau
+      - name: Test and build
+        run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: place
+          path: build/mt-roblox.rbxlx
+          retention-days: 14
+
+  publish:
+    # Every green push to main goes live on the private test game.
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: publish
+      cancel-in-progress: false
+    env:
+      PLACE_ID: "103338913293171"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: ./scripts/install-tools.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Publish to Roblox
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+        run: |
+          if [ -z "$ROBLOX_API_KEY" ]; then
+            echo "::error::ROBLOX_API_KEY secret is not set. See README, Publishing."
+            exit 1
+          fi
+          rojo upload --api-key "$ROBLOX_API_KEY" --asset-id "$PLACE_ID"
