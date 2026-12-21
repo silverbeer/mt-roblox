@@ -178,7 +178,9 @@ local function addSample(input)
 end
 
 UserInputService.InputBegan:Connect(function(input, handledByGui)
-	if handledByGui or samples or not isPress(input) then
+	-- A new press replaces an unfinished one: releases can go missing, for example
+	-- when a phone notification takes focus.
+	if handledByGui or not isPress(input) then
 		return
 	end
 	if playing and timeLeft > 0 and restingBall then
