@@ -25,11 +25,12 @@ function Hud.new(cfg, onStart)
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Hud"
 	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true -- use the space beside the Roblox buttons
 
-	local clock = label(gui, "Clock", UDim2.fromScale(0.5, 0.02), UDim2.fromOffset(120, 40), 34)
-	local score = label(gui, "Score", UDim2.fromScale(0.5, 0.1), UDim2.fromOffset(300, 30), 22)
-	local call = label(gui, "Call", UDim2.fromScale(0.5, 0.18), UDim2.new(0.95, 0, 0, 44), 34)
-	local detail = label(gui, "Detail", UDim2.fromScale(0.5, 0.28), UDim2.new(0.95, 0, 0, 24), 16)
+	local clock = label(gui, "Clock", UDim2.new(0.5, 0, 0, 2), UDim2.fromOffset(120, 34), 30)
+	local score = label(gui, "Score", UDim2.new(0.5, 0, 0, 34), UDim2.fromOffset(300, 22), 18)
+	local call = label(gui, "Call", UDim2.new(0.5, 0, 0, 56), UDim2.new(0.95, 0, 0, 38), 30)
+	local detail = label(gui, "Detail", UDim2.new(0.5, 0, 0, 94), UDim2.new(0.95, 0, 0, 20), 15)
 
 	local menu = Instance.new("Frame")
 	menu.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -82,8 +83,8 @@ function Hud.new(cfg, onStart)
 		call.Text = text
 		call.TextColor3 = color
 		detail.Text = more or ""
-		call.TextSize = 46
-		TweenService:Create(call, TweenInfo.new(0.2, Enum.EasingStyle.Back), { TextSize = 34 })
+		call.TextSize = 40
+		TweenService:Create(call, TweenInfo.new(0.2, Enum.EasingStyle.Back), { TextSize = 30 })
 			:Play()
 	end
 

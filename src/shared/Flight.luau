@@ -20,12 +20,25 @@ local STEP = 1 / 240
 local MAX_SECONDS = 4
 local AFTER_OUTCOME = 0.9
 
+-- Studs sideways at the goal line per unit of swipe slope, so that the ball goes
+-- where the swipe points on screen. Undoes the camera's perspective.
+function Flight.aimScale(cfg: any): number
+	local pitch = math.rad(cfg.Camera.PitchDegrees)
+	local below = cfg.Camera.Up - cfg.Ball.Radius
+	local function project(distance: number): (number, number)
+		local depth = distance * math.cos(pitch) + below * math.sin(pitch)
+		local up = distance * math.sin(pitch) - below * math.cos(pitch)
+		return depth, up / depth
+	end
+	local _, ballUp = project(cfg.Camera.Back)
+	local goalDepth, goalUp = project(cfg.Camera.Back + cfg.Goal.Distance)
+	return goalDepth * (goalUp - ballUp)
+end
+
 -- reading comes from Swipe.read. aimX is where the shot points at the goal line.
 function Flight.plan(cfg: any, reading: any, modeName: string): Shot
 	local k = cfg.Kick
-	-- For a camera behind the ball, ground slope = screen slope * height / distance.
-	local cameraScale = (cfg.Camera.Up - cfg.Ball.Radius) / cfg.Camera.Back
-	local aimX = reading.slope * cameraScale * k.AimGain * cfg.Goal.Distance
+	local aimX = reading.slope * k.AimGain * Flight.aimScale(cfg)
 
 	local nearest, gap = nil, cfg.AimAssistRange
 	for _, target in cfg.Targets do

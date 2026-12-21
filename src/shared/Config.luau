@@ -31,7 +31,8 @@ return {
 	Ball = { Radius = 1 },
 	Goal = { Distance = 70, Width = 28, Height = 10, Depth = 7, PostRadius = 0.4 },
 	Wall = { Distance = 26, Width = 9, Height = 8.5, Defenders = 4 },
-	Camera = { Back = 14, Up = 7, FieldOfView = 60 },
+	-- Smaller FieldOfView = bigger goal. Aim follows the camera automatically.
+	Camera = { Back = 14, Up = 7, PitchDegrees = 6, FieldOfView = 46 },
 
 	-- X: right of goal centre. Y: height.
 	Targets = {

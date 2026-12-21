@@ -216,10 +216,8 @@ UserInputService.InputEnded:Connect(function(input)
 	end
 end)
 
-local cameraFrame = CFrame.lookAt(
-	World.toWorld(0, Config.Camera.Up, -Config.Camera.Back),
-	World.toWorld(0, 4, Config.Goal.Distance)
-)
+local cameraFrame = CFrame.new(World.toWorld(0, Config.Camera.Up, -Config.Camera.Back))
+	* CFrame.Angles(-math.rad(Config.Camera.PitchDegrees), 0, 0)
 
 RunService.RenderStepped:Connect(function(dt)
 	local camera = workspace.CurrentCamera

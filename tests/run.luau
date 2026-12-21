@@ -54,6 +54,21 @@ test("taps, downward and very slow swipes are rejected", function()
 	assert(Swipe.read(Config, swipe(0, 400, 1.5, 0, 12), 1000) == nil)
 end)
 
+test("a swipe pointed at a post on screen aims at that post", function()
+	-- Project points through the game camera, then swipe from ball to post.
+	local pitch = math.rad(Config.Camera.PitchDegrees)
+	local below = Config.Camera.Up - Config.Ball.Radius
+	local function screen(x, distance)
+		local depth = distance * math.cos(pitch) + below * math.sin(pitch)
+		return x / depth, (distance * math.sin(pitch) - below * math.cos(pitch)) / depth
+	end
+	local bx, by = screen(0, Config.Camera.Back)
+	local px, py = screen(Config.Goal.Width / 2, Config.Camera.Back + Config.Goal.Distance)
+	local reading = { slope = (px - bx) / (py - by), power = 0.5, bend = 0 }
+	local shot = Flight.plan(Config, reading, "wall")
+	assert(math.abs(shot.aimX - Config.Goal.Width / 2) < 1e-6, shot.aimX)
+end)
+
 test("too soft drops short, too hard goes over", function()
 	local soft =
 		Flight.simulate(Config, { aimX = 0, speed = Config.Kick.MinSpeed, curl = 0 }, "open")
