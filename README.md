@@ -16,9 +16,23 @@ A mouse drag works too.
 3. `./build.sh`, then `open build/mt-roblox.rbxlx`
 4. Press Play (F5) in Studio.
 
-Judge the feel on a real phone, not a mouse. In Studio use File > Publish to
-Roblox, keep the game private, then open it in the Roblox app signed in to the
-same account.
+Judge the feel on a real phone, not a mouse: see Publishing.
+
+## Publishing
+
+Every merge to `main` that passes CI is published to the private test game
+(place `103338913293171`). On your phone, leave the game fully and rejoin to get
+the new version.
+
+CI needs one secret, `ROBLOX_API_KEY`: a Creator Dashboard API key owned by your
+user, with **universe** access to this game only and the **publish** operation.
+Set it from your own terminal so it never lands in a transcript:
+
+```bash
+gh secret set ROBLOX_API_KEY --repo silverbeer/mt-roblox
+```
+
+Publishing from Studio still works, but CI will overwrite it on the next merge.
 
 ## Tune it
 
